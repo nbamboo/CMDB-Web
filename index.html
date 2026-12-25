@@ -1,0 +1,3386 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="可离线运行的 CMDB 查询、更新与新增接口本地演示页"
+    />
+    <title>CMDB 工作台</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1628'/%3E%3Cpath d='M18 18h28v10H18zm0 18h28v10H18z' fill='%235eead4'/%3E%3Ccircle cx='24' cy='23' r='2' fill='%230b1628'/%3E%3Ccircle cx='24' cy='41' r='2' fill='%230b1628'/%3E%3C/svg%3E"
+    />
+    <style id="cmdb-styles">
+      :root {
+        color-scheme: light;
+        --navy-950: #081321;
+        --navy-900: #0b182a;
+        --navy-800: #12243b;
+        --slate-900: #172033;
+        --slate-700: #46536a;
+        --slate-600: #617089;
+        --slate-500: #7b879b;
+        --slate-400: #9ba6b7;
+        --slate-300: #cad1dc;
+        --slate-200: #dde3eb;
+        --slate-150: #e9edf3;
+        --slate-100: #f3f5f8;
+        --slate-50: #f8fafc;
+        --white: #ffffff;
+        --teal-500: #0d9488;
+        --teal-400: #2dd4bf;
+        --teal-100: #ccfbf1;
+        --orange-600: #dc5f23;
+        --orange-500: #f16b2f;
+        --green-600: #16805b;
+        --green-100: #ddf7ea;
+        --blue-100: #eaf3ff;
+        --blue-700: #245d9b;
+        --shadow-sm: 0 1px 2px rgba(10, 22, 40, 0.06), 0 1px 3px rgba(10, 22, 40, 0.08);
+        --shadow-md: 0 14px 36px rgba(10, 22, 40, 0.1);
+        --radius: 8px;
+        --font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: var(--slate-100);
+        color: var(--slate-900);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      summary:focus-visible,
+      textarea:focus-visible,
+      a:focus-visible {
+        outline: 3px solid rgba(13, 148, 136, 0.28);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .app-shell {
+        min-height: 100vh;
+      }
+
+      .login-screen {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding: 24px;
+        background: radial-gradient(ellipse at top, #e3f4f1, var(--slate-100) 65%);
+      }
+
+      .login-card {
+        width: min(100%, 400px);
+        padding: 32px;
+        background: var(--white);
+        border: 1px solid var(--slate-200);
+        border-radius: 14px;
+        box-shadow: var(--shadow-md);
+      }
+
+      .login-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 0 0 30px;
+        color: var(--slate-900);
+        font-size: 28px;
+        font-weight: 750;
+        line-height: 1.25;
+        letter-spacing: -0.03em;
+      }
+
+      .login-brand .brand-mark {
+        flex: 0 0 40px;
+        width: 40px;
+        gap: 6px;
+      }
+
+      .login-brand .brand-mark i {
+        height: 12px;
+        border-radius: 3px;
+      }
+
+      .login-brand .brand-mark i::before {
+        top: 4px;
+        left: 7px;
+        width: 4px;
+        height: 4px;
+      }
+
+      .login-form {
+        display: grid;
+        gap: 18px;
+      }
+
+      .login-field {
+        display: grid;
+        gap: 8px;
+        color: var(--slate-700);
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .login-input {
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
+        padding: 10px 12px;
+        color: var(--slate-900);
+        background: var(--white);
+        border: 1px solid var(--slate-300);
+        border-radius: 7px;
+        font-size: 16px;
+        font-weight: 400;
+      }
+
+      .login-input[aria-invalid="true"] {
+        border-color: #c95640;
+      }
+
+      .login-error {
+        margin: -4px 0 0;
+        color: #b63d2a;
+        font-size: 13px;
+      }
+
+      .login-submit {
+        min-height: 46px;
+        margin-top: 2px;
+        color: var(--white);
+        background: var(--teal-500);
+        border: 0;
+        border-radius: 7px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .login-submit:hover {
+        background: #0b7f75;
+      }
+
+      .session-actions {
+        display: flex;
+        align-items: center;
+        justify-self: end;
+        gap: 12px;
+      }
+
+      .session-name {
+        color: var(--slate-300);
+        font-size: 13px;
+      }
+
+      .logout-button {
+        min-height: 34px;
+        padding: 6px 10px;
+        color: var(--slate-300);
+        background: var(--navy-800);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 6px;
+        font-size: 13px;
+      }
+
+      .logout-button:hover {
+        color: var(--white);
+        border-color: var(--slate-600);
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        height: 64px;
+        padding: 0 24px;
+        color: var(--white);
+        background: var(--navy-950);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        min-width: max-content;
+      }
+
+      .brand-mark {
+        display: grid;
+        gap: 4px;
+        width: 26px;
+      }
+
+      .brand-mark i {
+        position: relative;
+        display: block;
+        height: 8px;
+        background: var(--teal-400);
+        border-radius: 2px;
+      }
+
+      .brand-mark i::before {
+        position: absolute;
+        top: 3px;
+        left: 5px;
+        width: 3px;
+        height: 3px;
+        content: "";
+        background: var(--navy-950);
+        border-radius: 50%;
+      }
+
+      .brand-name {
+        font-size: 16px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+
+      .brand-name b {
+        font-weight: 720;
+      }
+
+      .view-switcher {
+        justify-self: center;
+        display: flex;
+        align-items: center;
+        align-self: stretch;
+        gap: 28px;
+      }
+
+      .view-button {
+        position: relative;
+        align-self: stretch;
+        min-width: 82px;
+        padding: 0 4px;
+        color: var(--slate-400);
+        background: transparent;
+        border: 0;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .view-button::after {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 3px;
+        content: "";
+        background: transparent;
+        border-radius: 3px 3px 0 0;
+      }
+
+      .view-button:hover,
+      .view-button.is-active {
+        color: var(--white);
+      }
+
+      .view-button.is-active::after {
+        background: var(--teal-400);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 250px minmax(0, 1fr);
+        min-height: calc(100vh - 64px);
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 64px;
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 64px);
+        padding: 24px 16px 18px;
+        color: var(--slate-300);
+        background: var(--navy-900);
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .endpoint-group {
+        width: 100%;
+      }
+
+      .sidebar-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 8px 14px;
+        color: var(--slate-500);
+        font-size: 12px;
+        font-weight: 760;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        list-style: none;
+        cursor: pointer;
+      }
+
+      .sidebar-heading::-webkit-details-marker {
+        display: none;
+      }
+
+      .sidebar-heading::marker {
+        content: "";
+      }
+
+      .sidebar-heading:hover {
+        color: var(--slate-300);
+      }
+
+      .sidebar-heading-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .sidebar-toggle-icon {
+        width: 12px;
+        height: 12px;
+        transform: rotate(-90deg);
+        transition: transform 140ms ease;
+      }
+
+      .endpoint-group[open] .sidebar-toggle-icon {
+        transform: rotate(0);
+      }
+
+      .endpoint-item {
+        display: grid;
+        grid-template-columns: 45px 1fr;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 12px 10px;
+        color: var(--slate-300);
+        text-align: left;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 7px;
+      }
+
+      .endpoint-item:hover,
+      .endpoint-item.is-selected {
+        color: var(--white);
+        background: var(--navy-800);
+        border-color: rgba(255, 255, 255, 0.05);
+      }
+
+      .endpoint-item strong {
+        display: block;
+        min-width: 0;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .endpoint-item + .endpoint-item {
+        margin-top: 6px;
+      }
+
+      .sidebar-links {
+        display: grid;
+        gap: 6px;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .sidebar-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 10px;
+        color: var(--slate-300);
+        text-decoration: none;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .sidebar-link:hover {
+        color: var(--white);
+        background: var(--navy-800);
+        border-color: rgba(255, 255, 255, 0.05);
+      }
+
+      .sidebar-link-icon {
+        flex-shrink: 0;
+        color: var(--slate-500);
+        font-size: 12px;
+      }
+
+      .method-mini {
+        color: #ff9b68;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .sidebar-note {
+        display: flex;
+        gap: 11px;
+        margin-top: auto;
+        padding: 15px;
+        background: rgba(45, 212, 191, 0.07);
+        border: 1px solid rgba(45, 212, 191, 0.13);
+        border-radius: 8px;
+      }
+
+      .shield-icon {
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        color: var(--navy-950);
+        background: var(--teal-400);
+        border-radius: 7px 7px 9px 9px;
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .sidebar-note strong {
+        display: block;
+        color: #c9fff6;
+        font-size: 13px;
+      }
+
+      .sidebar-note p {
+        margin: 4px 0 0;
+        color: var(--slate-400);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .main-area {
+        min-width: 0;
+      }
+
+      .view-panel {
+        padding: 28px clamp(24px, 3vw, 48px) 48px;
+      }
+
+      .workspace-header {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        max-width: 1500px;
+        margin: 0 auto 20px;
+      }
+
+      h1,
+      h2,
+      p {
+        margin-top: 0;
+      }
+
+      .workspace-header h1 {
+        margin-bottom: 0;
+        font-size: clamp(24px, 2vw, 30px);
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+      }
+
+      .workspace-title-row,
+      .workspace-actions {
+        display: flex;
+        align-items: center;
+      }
+
+      .workspace-title-row {
+        gap: 11px;
+      }
+
+      .branch-context {
+        display: inline-flex;
+        align-items: center;
+        min-height: 25px;
+        padding: 3px 9px;
+        color: var(--teal-500);
+        background: var(--teal-100);
+        border: 1px solid #a7eee3;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 760;
+      }
+
+      .workspace-actions {
+        margin-left: auto;
+        flex-shrink: 0;
+      }
+
+      .branch-switcher {
+        display: inline-grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 3px;
+        background: var(--slate-150);
+        border: 1px solid var(--slate-200);
+        border-radius: 8px;
+      }
+
+      .branch-button {
+        min-width: 72px;
+        padding: 7px 13px;
+        color: var(--slate-600);
+        background: transparent;
+        border: 0;
+        border-radius: 5px;
+        font-size: 14px;
+        font-weight: 680;
+        transition: color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+      }
+
+      .branch-button:hover {
+        color: var(--slate-900);
+      }
+
+      .branch-button.is-active {
+        color: var(--teal-500);
+        background: var(--white);
+        box-shadow: 0 1px 3px rgba(10, 22, 40, 0.12);
+      }
+
+      .request-bar,
+      .panel {
+        max-width: 1500px;
+        margin-right: auto;
+        margin-left: auto;
+      }
+
+      .request-bar {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        overflow: hidden;
+        background: var(--white);
+        border: 1px solid var(--slate-300);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .method-select {
+        display: grid;
+        place-items: center;
+        min-width: 94px;
+        padding: 13px 17px;
+        color: var(--orange-600);
+        background: #fff7f1;
+        border-right: 1px solid var(--slate-200);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 850;
+      }
+
+      .url-input {
+        display: block;
+        min-width: 0;
+        padding: 13px 16px;
+        overflow: auto;
+        color: var(--slate-900);
+        background: transparent;
+        border: 0;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        white-space: nowrap;
+      }
+
+      .url-input:focus {
+        outline: none;
+        box-shadow: inset 0 0 0 2px rgba(13, 148, 136, 0.28);
+      }
+
+      .panel {
+        margin-top: 16px;
+        overflow: hidden;
+        background: var(--white);
+        border: 1px solid var(--slate-200);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .tabs {
+        display: flex;
+        min-height: 48px;
+        padding: 0;
+        border-bottom: 1px solid var(--slate-200);
+      }
+
+      .tab-button {
+        position: relative;
+        padding: 0 17px;
+        color: var(--slate-600);
+        background: transparent;
+        border: 0;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .tab-button::after {
+        position: absolute;
+        right: 12px;
+        bottom: -1px;
+        left: 12px;
+        height: 2px;
+        content: "";
+        background: transparent;
+      }
+
+      .tab-button:hover,
+      .tab-button.is-active {
+        color: var(--slate-900);
+      }
+
+      .tab-button.is-active::after {
+        background: var(--teal-500);
+      }
+
+      .tab-count {
+        display: inline-grid;
+        min-width: 19px;
+        height: 19px;
+        margin-left: 4px;
+        place-items: center;
+        color: var(--slate-600);
+        background: var(--slate-150);
+        border-radius: 99px;
+        font-size: 11px;
+      }
+
+      .tab-panel {
+        min-height: 136px;
+      }
+
+      .tab-panel[hidden],
+      .view-panel[hidden] {
+        display: none;
+      }
+
+      .kv-table {
+        display: grid;
+      }
+
+      .kv-row {
+        display: grid;
+        grid-template-columns: 66px minmax(130px, 0.75fr) minmax(240px, 1.4fr) minmax(210px, 1fr);
+        min-width: 720px;
+        border-bottom: 1px solid var(--slate-150);
+      }
+
+      .kv-row:last-child {
+        border-bottom: 0;
+      }
+
+      .kv-row > span {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        padding: 10px 12px;
+        border-right: 1px solid var(--slate-150);
+      }
+
+      .kv-row > span:first-child {
+        justify-content: center;
+      }
+
+      .kv-row > span:last-child {
+        border-right: 0;
+      }
+
+      .kv-head {
+        color: var(--slate-600);
+        background: var(--slate-50);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .kv-row input:not([type="checkbox"]) {
+        width: 100%;
+        min-width: 0;
+        padding: 2px 0;
+        color: var(--slate-900);
+        background: transparent;
+        border: 0;
+        font-size: 14px;
+      }
+
+      .kv-row input:not([type="checkbox"]):focus {
+        outline: none;
+      }
+
+      .kv-row input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--teal-500);
+      }
+
+      .body-panel {
+        min-height: 420px;
+      }
+
+      .body-panel.is-empty {
+        min-height: 0;
+      }
+
+      .scenario-picker {
+        display: grid;
+        grid-template-columns: auto minmax(230px, 360px) minmax(180px, 1fr);
+        align-items: center;
+        gap: 12px;
+        min-height: 58px;
+        padding: 9px 17px;
+        background: var(--slate-50);
+        border-bottom: 1px solid var(--slate-150);
+      }
+
+      .scenario-picker label {
+        color: var(--slate-700);
+        font-size: 13px;
+        font-weight: 720;
+      }
+
+      .scenario-picker select {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        min-width: 0;
+        min-height: 38px;
+        padding: 7px 34px 7px 11px;
+        color: var(--slate-900);
+        background-color: var(--white);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2346536a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 14px 14px;
+        border: 1px solid var(--slate-300);
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .scenario-picker select:hover {
+        border-color: #9bcfc8;
+      }
+
+      .scenario-picker span {
+        color: var(--slate-500);
+        font-size: 13px;
+      }
+
+      .editor-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 42px;
+        padding: 0 17px;
+        color: var(--slate-500);
+        border-bottom: 1px solid var(--slate-150);
+        font-size: 13px;
+      }
+
+      .editor-toolbar strong {
+        color: var(--teal-500);
+      }
+
+      .editor-hint {
+        margin-left: auto;
+      }
+
+      .editor-toolbar .copy-button {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+
+      .code-editor-wrap {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr);
+        height: 316px;
+        background: #fbfcfe;
+      }
+
+      .line-numbers {
+        padding: 14px 12px 14px 0;
+        overflow: hidden;
+        color: var(--slate-400);
+        text-align: right;
+        background: var(--slate-50);
+        border-right: 1px solid var(--slate-150);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        line-height: 1.65;
+        white-space: pre;
+      }
+
+      .code-editor {
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        margin: 0;
+        padding: 14px 18px;
+        overflow: auto;
+        color: #26324a;
+        background: transparent;
+        border: 0;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        line-height: 1.65;
+        tab-size: 2;
+        white-space: pre;
+      }
+
+      .code-editor:focus {
+        outline: none;
+      }
+
+      .code-editor:focus-visible {
+        outline: 2px solid rgba(13, 148, 136, 0.4);
+        outline-offset: -2px;
+      }
+
+      .request-field-tail {
+        display: inline-block;
+        white-space: nowrap;
+      }
+
+      .request-field-info {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 12px;
+        height: 12px;
+        margin-left: 4px;
+        padding: 0;
+        vertical-align: middle;
+        color: var(--blue-700);
+        background: var(--blue-100);
+        border: 1px solid #bed4ec;
+        border-radius: 50%;
+        font-family: var(--font-sans);
+        font-size: 9px;
+        font-weight: 750;
+        line-height: 1;
+        cursor: help;
+        user-select: none;
+      }
+
+      .request-field-info::before {
+        content: "i";
+      }
+
+      .request-field-info:hover,
+      .request-field-info:focus-visible {
+        color: #17487c;
+        background: #dcecff;
+        border-color: #91b6db;
+      }
+
+      .request-tooltip {
+        position: fixed;
+        z-index: 100;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        padding: 8px 12px;
+        color: var(--white);
+        background: var(--navy-800);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        box-shadow: var(--shadow-md);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        line-height: 1.5;
+        white-space: normal;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .response-panel {
+        min-height: 260px;
+      }
+
+      .response-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 52px;
+        padding: 0 17px;
+        border-bottom: 1px solid var(--slate-200);
+      }
+
+      .response-heading,
+      .response-meta {
+        display: flex;
+        align-items: center;
+      }
+
+      .response-heading {
+        gap: 22px;
+      }
+
+      .response-heading h2 {
+        margin: 0;
+        font-size: 15px;
+      }
+
+      .response-meta {
+        gap: 17px;
+        color: var(--slate-500);
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      .status-ok {
+        color: var(--green-600);
+        font-weight: 750;
+      }
+
+      .branch-meta {
+        padding: 2px 7px;
+        color: var(--teal-500);
+        background: var(--teal-100);
+        border-radius: 99px;
+        font-family: var(--font-sans);
+        font-weight: 700;
+      }
+
+      .scenario-meta {
+        padding: 2px 7px;
+        color: var(--blue-700);
+        background: var(--blue-100);
+        border-radius: 99px;
+        font-family: var(--font-sans);
+        font-weight: 700;
+      }
+
+      .copy-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 11px;
+        color: var(--slate-600);
+        background: var(--white);
+        border: 1px solid var(--slate-200);
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .copy-button:hover:not(:disabled) {
+        color: var(--teal-500);
+        border-color: #b8ded9;
+      }
+
+      .copy-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+
+      .request-empty,
+      .response-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 206px;
+        color: var(--slate-500);
+      }
+
+      .request-empty strong,
+      .response-empty strong {
+        margin-top: 10px;
+        color: var(--slate-700);
+        font-size: 14px;
+      }
+
+      .request-empty span,
+      .response-empty span {
+        margin-top: 3px;
+        font-size: 13px;
+      }
+
+      .empty-glyph {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 40px;
+        color: var(--slate-400);
+        background: var(--slate-100);
+        border: 1px solid var(--slate-200);
+        border-radius: 8px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+      }
+
+      .response-output {
+        max-height: 480px;
+        min-height: 250px;
+        margin: 0;
+        padding: 18px 22px;
+        overflow: auto;
+        color: #25324a;
+        background: #fbfcfe;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        line-height: 1.65;
+        tab-size: 2;
+      }
+
+      .docs-view {
+        max-width: 1500px;
+        margin: 0 auto;
+      }
+
+      .docs-hero {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 32px;
+        padding: 24px 28px;
+        color: var(--white);
+        background: linear-gradient(120deg, var(--navy-900), #142e49);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        box-shadow: var(--shadow-md);
+      }
+
+      .eyebrow {
+        margin-bottom: 11px;
+        color: #84e7d9;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+      }
+
+      .docs-hero h1 {
+        margin-bottom: 8px;
+        font-size: clamp(28px, 3vw, 38px);
+        line-height: 1.12;
+        letter-spacing: -0.04em;
+      }
+
+      .docs-hero p {
+        margin-bottom: 0;
+        color: var(--slate-300);
+      }
+
+      .endpoint-summary {
+        display: flex;
+        align-items: center;
+        min-width: 430px;
+        overflow: hidden;
+        background: rgba(8, 19, 33, 0.58);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 7px;
+      }
+
+      .method-doc {
+        align-self: stretch;
+        display: grid;
+        place-items: center;
+        padding: 13px 14px;
+        color: #ff9b68;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 850;
+      }
+
+      .endpoint-summary code {
+        padding: 13px 16px;
+        overflow: hidden;
+        color: #e6edf7;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .docs-layout {
+        display: grid;
+        grid-template-columns: 190px minmax(0, 1fr);
+        gap: 34px;
+        margin-top: 28px;
+      }
+
+      .docs-index {
+        position: sticky;
+        top: 88px;
+        align-self: start;
+        display: grid;
+        padding: 8px;
+        background: var(--white);
+        border: 1px solid var(--slate-200);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .docs-index a {
+        padding: 9px 10px;
+        color: var(--slate-600);
+        text-decoration: none;
+        border-left: 2px solid transparent;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .docs-index a:hover {
+        color: var(--teal-500);
+        background: var(--slate-50);
+        border-left-color: var(--teal-400);
+      }
+
+      .docs-content {
+        min-width: 0;
+      }
+
+      .doc-section {
+        padding: 25px 27px 28px;
+        background: var(--white);
+        border: 1px solid var(--slate-200);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        scroll-margin-top: 88px;
+      }
+
+      .doc-section + .doc-section {
+        margin-top: 18px;
+      }
+
+      .doc-section h2 {
+        margin-bottom: 18px;
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+
+      .section-intro {
+        margin: -8px 0 17px;
+        color: var(--slate-600);
+        font-size: 14px;
+      }
+
+      .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border: 1px solid var(--slate-200);
+        border-radius: 7px;
+      }
+
+      .overview-grid div {
+        padding: 16px;
+        border-right: 1px solid var(--slate-200);
+      }
+
+      .overview-grid div:last-child {
+        border-right: 0;
+      }
+
+      .overview-grid span,
+      .overview-grid strong {
+        display: block;
+      }
+
+      .overview-grid span {
+        margin-bottom: 5px;
+        color: var(--slate-500);
+        font-size: 12px;
+      }
+
+      .overview-grid strong {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+
+      .doc-subheading {
+        margin: 22px 0 11px;
+        color: var(--slate-700);
+        font-size: 14px;
+      }
+
+      .endpoint-addresses {
+        display: grid;
+        gap: 9px;
+      }
+
+      .endpoint-addresses > div {
+        display: grid;
+        grid-template-columns: 62px minmax(0, 1fr);
+        overflow: hidden;
+        background: var(--slate-50);
+        border: 1px solid var(--slate-200);
+        border-radius: 7px;
+      }
+
+      .endpoint-addresses span {
+        display: grid;
+        place-items: center;
+        padding: 11px 10px;
+        color: var(--teal-500);
+        background: var(--teal-100);
+        border-right: 1px solid #b7e9e1;
+        font-size: 13px;
+        font-weight: 760;
+      }
+
+      .endpoint-addresses code {
+        padding: 11px 13px;
+        overflow-wrap: anywhere;
+        color: #36516f;
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+        border: 1px solid var(--slate-200);
+        border-radius: 7px;
+      }
+
+      table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        padding: 12px 14px;
+        text-align: left;
+        vertical-align: top;
+        border-right: 1px solid var(--slate-150);
+        border-bottom: 1px solid var(--slate-150);
+      }
+
+      th:last-child,
+      td:last-child {
+        border-right: 0;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      th {
+        color: var(--slate-600);
+        background: var(--slate-50);
+        font-size: 12px;
+        font-weight: 760;
+        white-space: nowrap;
+      }
+
+      td {
+        color: var(--slate-700);
+      }
+
+      td code,
+      .section-intro code {
+        color: #24567c;
+        font-family: var(--font-mono);
+        font-size: 0.92em;
+        font-weight: 650;
+      }
+
+      .required {
+        display: inline-block;
+        padding: 2px 7px;
+        color: var(--orange-600);
+        background: #fff1e8;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 750;
+      }
+
+      .condition-shape {
+        margin-bottom: 16px;
+        padding: 14px 16px;
+        overflow-x: auto;
+        color: #dce8f7;
+        background: var(--navy-900);
+        border-radius: 7px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .type-note,
+      .security-note {
+        margin: 16px 0 0;
+        color: var(--slate-600);
+        font-size: 13px;
+      }
+
+      .steps {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .steps li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .steps li > span {
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        color: var(--white);
+        background: var(--teal-500);
+        border-radius: 50%;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .steps p {
+        margin: 0;
+        color: var(--slate-700);
+        font-size: 14px;
+      }
+
+      .security-note {
+        padding: 11px 13px;
+        color: #8a4a20;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        border-radius: 6px;
+      }
+
+      .toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 50;
+        padding: 10px 15px;
+        color: var(--white);
+        background: var(--navy-900);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 7px;
+        box-shadow: var(--shadow-md);
+        font-size: 13px;
+        font-weight: 650;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+        transition: opacity 160ms ease, transform 160ms ease;
+      }
+
+      .toast.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 980px) {
+        .topbar {
+          grid-template-columns: minmax(0, 1fr) auto auto;
+          gap: 16px;
+          height: 56px;
+        }
+
+        .view-switcher {
+          justify-self: end;
+          gap: 16px;
+        }
+
+        .layout {
+          grid-template-columns: 1fr;
+          min-height: calc(100vh - 56px);
+        }
+
+        .sidebar {
+          position: static;
+          height: auto;
+          padding: 12px 24px;
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 8px;
+          border-right: 0;
+        }
+
+        .sidebar-note {
+          display: none;
+        }
+
+        .endpoint-group {
+          flex-basis: 100%;
+        }
+
+        .endpoint-group[open] .endpoint-list {
+          display: flex;
+          gap: 8px;
+        }
+
+        .endpoint-item {
+          width: auto;
+          flex: 1;
+        }
+
+        .endpoint-item + .endpoint-item {
+          margin-top: 0;
+        }
+
+        .sidebar-links {
+          flex-basis: 100%;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          margin-bottom: 0;
+          padding-bottom: 8px;
+        }
+
+        .sidebar-link {
+          gap: 6px;
+          padding: 10px 8px;
+          font-size: 13px;
+        }
+
+        .docs-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .docs-index {
+          position: static;
+          display: flex;
+          overflow-x: auto;
+        }
+
+        .docs-index a {
+          flex: 0 0 auto;
+          border-bottom: 2px solid transparent;
+          border-left: 0;
+        }
+
+        .docs-index a:hover {
+          border-bottom-color: var(--teal-400);
+          border-left: 0;
+        }
+
+        .docs-hero {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .endpoint-summary {
+          min-width: 0;
+        }
+
+        .overview-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .overview-grid div:nth-child(2) {
+          border-right: 0;
+        }
+
+        .overview-grid div:nth-child(-n + 2) {
+          border-bottom: 1px solid var(--slate-200);
+        }
+      }
+
+      @media (max-width: 680px) {
+        html {
+          scroll-padding-top: 72px;
+        }
+
+        .topbar {
+          grid-template-columns: minmax(0, 1fr) auto auto;
+          gap: 8px;
+          height: 56px;
+          padding: 0 12px;
+        }
+
+        .brand {
+          gap: 8px;
+        }
+
+        .brand-mark {
+          width: 22px;
+        }
+
+        .view-switcher {
+          order: 0;
+          grid-column: auto;
+          justify-self: end;
+          gap: 4px;
+          height: 100%;
+          margin: 0;
+          background: transparent;
+          border-top: 0;
+        }
+
+        .view-button {
+          min-width: 70px;
+          padding: 0 8px;
+          font-size: 13px;
+        }
+
+        .brand-name {
+          font-size: 16px;
+        }
+
+        .brand-name b {
+          display: none;
+        }
+
+        .session-name {
+          display: none;
+        }
+
+        .logout-button {
+          min-height: 36px;
+          padding: 6px 8px;
+          font-size: 12px;
+        }
+
+        .login-screen {
+          padding: 20px;
+        }
+
+        .login-card {
+          padding: 26px 22px;
+        }
+
+        .layout {
+          min-height: calc(100vh - 56px);
+        }
+
+        .sidebar {
+          padding: 8px 12px;
+        }
+
+        .sidebar-link {
+          min-height: 36px;
+          padding: 6px 10px;
+        }
+
+        .sidebar-heading {
+          min-height: 26px;
+          padding: 0 2px 6px;
+          font-size: 11px;
+        }
+
+        .endpoint-item {
+          grid-template-columns: minmax(0, 1fr);
+          justify-items: center;
+          gap: 2px;
+          min-width: 0;
+          min-height: 52px;
+          padding: 6px 4px;
+        }
+
+        .endpoint-group[open] .endpoint-list {
+          display: grid;
+          grid-template-columns: repeat(var(--endpoint-columns, 3), minmax(0, 1fr));
+          gap: 6px;
+        }
+
+        .endpoint-item strong {
+          font-size: 13px;
+          white-space: nowrap;
+        }
+
+        .method-mini {
+          font-size: 10px;
+        }
+
+        .view-panel {
+          padding: 14px 12px calc(24px + env(safe-area-inset-bottom));
+        }
+
+        .workspace-header {
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-bottom: 12px;
+        }
+
+        .branch-context {
+          display: none;
+        }
+
+        .workspace-header h1 {
+          font-size: 22px;
+          line-height: 1.25;
+          white-space: nowrap;
+        }
+
+        .branch-button {
+          min-width: 60px;
+          min-height: 36px;
+          padding: 6px 10px;
+          font-size: 13px;
+        }
+
+        .method-select {
+          align-items: start;
+          min-width: 58px;
+          padding: 12px 10px;
+          font-size: 12px;
+        }
+
+        .url-input {
+          padding: 12px;
+          overflow-wrap: anywhere;
+          font-size: 12px;
+          line-height: 1.65;
+          white-space: normal;
+        }
+
+        .panel {
+          margin-top: 12px;
+        }
+
+        .body-panel,
+        .response-panel {
+          min-height: 0;
+        }
+
+        .scenario-picker {
+          grid-template-columns: auto minmax(0, 1fr);
+          gap: 8px 10px;
+          padding: 10px 12px;
+        }
+
+        .scenario-picker select {
+          min-height: 42px;
+          font-size: 16px;
+        }
+
+        .scenario-picker span {
+          grid-column: 1 / -1;
+          font-size: 12px;
+          line-height: 1.6;
+        }
+
+        .tabs {
+          min-height: 44px;
+          padding: 0 4px;
+        }
+
+        .tab-button {
+          flex: 1;
+          padding: 0 8px;
+        }
+
+        .tab-count {
+          display: none;
+        }
+
+        .tab-panel:not(.body-panel) {
+          overflow-x: auto;
+        }
+
+        .kv-head {
+          display: none;
+        }
+
+        .kv-row:not(.kv-head) {
+          grid-template-columns: 24px minmax(0, 1fr);
+          gap: 8px;
+          min-width: 0;
+          padding: 12px;
+        }
+
+        .kv-row > span {
+          padding: 0;
+          border-right: 0;
+        }
+
+        .kv-row > span:first-child {
+          grid-column: 1;
+          grid-row: 1 / span 3;
+          align-items: flex-start;
+          justify-content: flex-start;
+          padding-top: 4px;
+        }
+
+        .kv-row > span:not(:first-child) {
+          display: grid;
+          grid-column: 2;
+          gap: 2px;
+        }
+
+        .kv-row > span[data-label]::before {
+          content: attr(data-label);
+          color: var(--slate-600);
+          font-size: 12px;
+        }
+
+        .kv-row input:not([type="checkbox"]) {
+          min-height: 30px;
+          font-size: 16px;
+        }
+
+        .editor-toolbar {
+          min-height: 44px;
+          gap: 8px;
+          padding: 0 12px;
+          font-size: 12px;
+        }
+
+        .editor-hint {
+          display: none;
+        }
+
+        .editor-toolbar .copy-button {
+          margin-left: auto;
+        }
+
+        .code-editor-wrap {
+          display: block;
+          height: auto;
+        }
+
+        .line-numbers {
+          display: none;
+        }
+
+        .code-editor,
+        .response-output {
+          height: auto;
+          min-height: 0;
+          max-height: none;
+          padding: 14px 12px;
+          overflow-wrap: anywhere;
+          font-size: 12px;
+          line-height: 1.75;
+          white-space: pre-wrap;
+        }
+
+        .response-header {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: center;
+          gap: 8px;
+          min-height: 0;
+          padding: 10px 12px;
+        }
+
+        .response-heading {
+          display: contents;
+        }
+
+        .response-heading h2 {
+          grid-column: 1;
+          grid-row: 1;
+          font-size: 14px;
+        }
+
+        .response-meta {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          flex-wrap: wrap;
+          gap: 6px 8px;
+          min-width: 0;
+          font-size: 11px;
+        }
+
+        .response-meta > span {
+          flex-shrink: 0;
+          white-space: nowrap;
+        }
+
+        .copy-button {
+          grid-column: 2;
+          grid-row: 1;
+          min-height: 36px;
+          padding: 6px 10px;
+          font-size: 12px;
+          white-space: nowrap;
+        }
+
+        .docs-hero,
+        .doc-section {
+          padding: 20px 18px;
+        }
+
+        .endpoint-summary {
+          align-items: stretch;
+        }
+
+        .endpoint-summary code {
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+
+        .overview-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .overview-grid div,
+        .overview-grid div:nth-child(2) {
+          border-right: 0;
+          border-bottom: 1px solid var(--slate-200);
+        }
+
+        .overview-grid div:last-child {
+          border-bottom: 0;
+        }
+
+        .toast {
+          right: 12px;
+          bottom: calc(12px + env(safe-area-inset-bottom));
+          left: 12px;
+          padding: 10px 12px;
+          text-align: center;
+          font-size: 12px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section id="loginView" class="login-screen" aria-labelledby="loginTitle">
+      <div class="login-card">
+        <h1 id="loginTitle" class="login-brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+          <span>CMDB 工作台</span>
+        </h1>
+        <form id="loginForm" class="login-form">
+          <label class="login-field" for="loginUsername">
+            账号
+            <input id="loginUsername" class="login-input" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="请输入账号" required aria-describedby="loginError" />
+          </label>
+          <label class="login-field" for="loginPassword">
+            密码
+            <input id="loginPassword" class="login-input" type="password" autocomplete="current-password" placeholder="请输入密码" required aria-describedby="loginError" />
+          </label>
+          <p id="loginError" class="login-error" role="alert" hidden></p>
+          <button class="login-submit" type="submit">登录</button>
+        </form>
+      </div>
+    </section>
+
+    <div id="appShell" class="app-shell" hidden>
+      <header class="topbar">
+        <div class="brand" aria-label="CMDB 工作台">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+          <span class="brand-name">CMDB <b>工作台</b></span>
+        </div>
+
+        <nav class="view-switcher" aria-label="主导航">
+          <button class="view-button is-active" data-view="console" type="button">
+            接口调试
+          </button>
+          <button class="view-button" data-view="docs" type="button">
+            接口文档
+          </button>
+        </nav>
+        <div class="session-actions">
+          <span id="currentUser" class="session-name"></span>
+          <button id="logoutButton" class="logout-button" type="button">退出</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar" aria-label="接口目录">
+          <nav class="sidebar-links" aria-label="参考文档">
+            <a
+              class="sidebar-link"
+              href="https://docs.qq.com/doc/DWHVvVUNRR3VORWFa?isNewEmptyDoc=1&amp;no_promotion=1&amp;is_blank_or_template=blank&amp;isNewEmptyDoc=1&amp;no_promotion=1&amp;is_blank_or_template=blank&amp;opennew=1"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>申请接入流程</span>
+              <span class="sidebar-link-icon" aria-hidden="true">↗</span>
+            </a>
+            <a
+              class="sidebar-link"
+              href="https://docs.qq.com/sheet/DU1VJVmtzeXVPZGJp?tab=000001&amp;no_promotion=1"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>数据字典表</span>
+              <span class="sidebar-link-icon" aria-hidden="true">↗</span>
+            </a>
+          </nav>
+
+          <details class="endpoint-group" open>
+            <summary class="sidebar-heading">
+              <span>接口列表</span>
+              <span class="sidebar-heading-meta">
+                <svg class="sidebar-toggle-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                  <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </summary>
+            <div class="endpoint-list">
+              <button class="endpoint-item is-selected" type="button" data-endpoint="query" aria-pressed="true">
+                <span class="method-mini">POST</span>
+                <span>
+                  <strong>查询资源</strong>
+                </span>
+              </button>
+              <button class="endpoint-item" type="button" data-endpoint="update" aria-pressed="false">
+                <span class="method-mini">POST</span>
+                <span>
+                  <strong>更新资源</strong>
+                </span>
+              </button>
+              <button class="endpoint-item" type="button" data-endpoint="create" aria-pressed="false">
+                <span class="method-mini">POST</span>
+                <span>
+                  <strong>新增资源</strong>
+                </span>
+              </button>
+            </div>
+          </details>
+
+          <div class="sidebar-note">
+            <span class="shield-icon" aria-hidden="true">✓</span>
+            <div>
+              <strong>安全演示模式</strong>
+              <p>页面不会连接测试或生产环境。</p>
+            </div>
+          </div>
+        </aside>
+
+        <main class="main-area">
+          <section class="view-panel is-active" id="consoleView" data-view-panel="console">
+            <div class="workspace-header">
+              <div>
+                <div class="workspace-title-row">
+                  <h1 id="endpointTitle">查询资源</h1>
+                  <span id="branchContext" class="branch-context">总行</span>
+                </div>
+              </div>
+              <div class="workspace-actions">
+                <div id="branchSwitcher" class="branch-switcher" role="group" aria-label="机构范围">
+                  <button
+                    class="branch-button is-active"
+                    type="button"
+                    aria-pressed="true"
+                    data-branch="head-office"
+                  >
+                    总行
+                  </button>
+                  <button
+                    class="branch-button"
+                    type="button"
+                    aria-pressed="false"
+                    data-branch="provincial"
+                  >
+                    省分行
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="request-bar" aria-label="请求地址">
+              <span class="method-select">POST</span>
+              <code
+                id="requestUrl"
+                class="url-input"
+                aria-label="请求地址"
+                tabindex="0"
+              >http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJK_getCiMsgBak</code>
+            </div>
+
+            <section class="panel request-panel" aria-labelledby="requestTitle">
+              <div class="tabs" role="tablist" aria-label="请求配置">
+                <button
+                  id="headersTab"
+                  class="tab-button"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="headersPanel"
+                  data-tab="headers"
+                  tabindex="-1"
+                >
+                  Headers <span class="tab-count">1</span>
+                </button>
+                <button
+                  id="bodyTab"
+                  class="tab-button is-active"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="bodyPanel"
+                  data-tab="body"
+                  tabindex="0"
+                >
+                  请求体
+                </button>
+              </div>
+
+              <h2 id="requestTitle" class="sr-only">请求配置</h2>
+              <div
+                id="headersPanel"
+                class="tab-panel"
+                role="tabpanel"
+                aria-labelledby="headersTab"
+                data-tab-panel="headers"
+                hidden
+              >
+                <div class="kv-table" role="table" aria-label="请求头">
+                  <div class="kv-row kv-head" role="row">
+                    <span role="columnheader">启用</span>
+                    <span role="columnheader">请求头</span>
+                    <span role="columnheader">值</span>
+                    <span role="columnheader">说明</span>
+                  </div>
+                  <div class="kv-row" role="row">
+                    <span role="cell"><input type="checkbox" checked aria-label="启用 Content-Type" /></span>
+                    <span role="cell" data-label="请求头"><input value="Content-Type" aria-label="请求头名称" /></span>
+                    <span role="cell" data-label="值"><input value="application/json; charset=utf-8" aria-label="请求头值" /></span>
+                    <span role="cell" data-label="说明"><input value="JSON 请求体" aria-label="请求头说明" /></span>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                id="bodyPanel"
+                class="tab-panel body-panel is-active"
+                role="tabpanel"
+                aria-labelledby="bodyTab"
+                data-tab-panel="body"
+              >
+                <div id="scenarioPicker" class="scenario-picker">
+                  <label for="scenarioSelect">场景</label>
+                  <select id="scenarioSelect" aria-describedby="scenarioDescription">
+                    <option value="scroll-query">滚动查询</option>
+                    <option value="multi-resource-query">多种类型资源查询</option>
+                    <option value="fuzzy-query">模糊查询</option>
+                  </select>
+                  <span id="scenarioDescription">按 id 倒序分页，通过上一页最小 id 继续查询。</span>
+                </div>
+                <div id="editorToolbar" class="editor-toolbar">
+                  <span>raw</span>
+                  <strong>JSON</strong>
+                  <span class="editor-hint">切换场景会载入对应请求体</span>
+                  <button id="copyRequest" class="copy-button" type="button" aria-label="复制请求体 JSON" disabled>
+                    <span aria-hidden="true">⧉</span> 复制 JSON
+                  </button>
+                </div>
+                <div id="requestEditor" class="code-editor-wrap">
+                  <div class="line-numbers" id="bodyLineNumbers" aria-hidden="true"></div>
+                  <pre
+                    id="requestBody"
+                    class="code-editor"
+                    role="region"
+                    aria-label="JSON 请求体"
+                    tabindex="0"
+                  ></pre>
+                </div>
+                <div id="requestEmpty" class="request-empty" hidden>
+                  <div class="empty-glyph" aria-hidden="true">{ }</div>
+                  <strong>暂无请求示例</strong>
+                  <span>请求体暂未提供。</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel response-panel" aria-labelledby="responseTitle">
+              <div class="response-header">
+                <div class="response-heading">
+                  <h2 id="responseTitle">响应</h2>
+                  <div id="responseMeta" class="response-meta" hidden>
+                    <span class="status-ok">200 OK</span>
+                    <span id="responseBranch" class="branch-meta">总行</span>
+                    <span id="responseScenario" class="scenario-meta">滚动查询</span>
+                    <span id="responseSize">0 B</span>
+                  </div>
+                </div>
+                <button id="copyResponse" class="copy-button" type="button" aria-label="复制响应体 JSON" disabled>
+                  <span aria-hidden="true">⧉</span> 复制 JSON
+                </button>
+              </div>
+              <div id="responseEmpty" class="response-empty" hidden>
+                <div class="empty-glyph" aria-hidden="true">{ }</div>
+                <strong>暂无响应示例</strong>
+                <span>响应体暂未提供。</span>
+              </div>
+              <pre id="responseOutput" class="response-output" tabindex="0" hidden></pre>
+            </section>
+          </section>
+
+          <section class="view-panel docs-view" id="docsView" data-view-panel="docs" hidden>
+            <div data-endpoint-docs="query">
+              <div class="docs-hero">
+                <div>
+                  <div class="eyebrow">CMDB OPEN API · V2</div>
+                  <h1>资源数据查询</h1>
+                  <p>查询符合条件的资源数据，支持滚动查询、多种类型资源查询与模糊查询。</p>
+                </div>
+                <div class="endpoint-summary">
+                  <span class="method-doc">POST</span>
+                  <code>总行 / 省分行双入口</code>
+                </div>
+              </div>
+
+              <div class="docs-layout">
+                <aside class="docs-index" aria-label="文档目录">
+                  <a href="#doc-overview">接口概览</a>
+                  <a href="#doc-body">请求参数</a>
+                  <a href="#doc-response">响应字段</a>
+                  <a href="#doc-conditions">conditions 条件</a>
+                  <a href="#doc-apikey">APIKey 获取</a>
+                </aside>
+
+                <article class="docs-content">
+                  <section id="doc-overview" class="doc-section">
+                    <h2>接口概览</h2>
+                    <div class="overview-grid">
+                      <div><span>请求方式</span><strong>POST</strong></div>
+                      <div><span>Content-Type</span><strong>application/json</strong></div>
+                      <div><span>成功状态码</span><strong>200</strong></div>
+                      <div><span>认证方式</span><strong>APIKey</strong></div>
+                    </div>
+                    <h3 class="doc-subheading">接口地址</h3>
+                    <div class="endpoint-addresses">
+                      <div>
+                        <span>总行</span>
+                        <code>http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJK_getCiMsgBak</code>
+                      </div>
+                      <div>
+                        <span>省分行</span>
+                        <code>http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJKBH_getCiMsg</code>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="doc-body" class="doc-section">
+                    <h2>请求参数</h2>
+                    <p class="section-intro">前六项为查询、更新、新增接口共用的请求信封字段；其余为查询接口专用字段。</p>
+                    <div class="table-scroll">
+                      <table>
+                        <thead><tr><th>参数名</th><th>类型</th><th>说明</th><th>默认值</th><th>必填</th></tr></thead>
+                        <tbody>
+                          <tr><td><code>globalBusiTrackNo</code></td><td>string</td><td>全局业务跟踪号。</td><td>无</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>reqSysSriNo</code></td><td>string</td><td>请求系统流水号。</td><td>无</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>startSysOrCmptNo</code></td><td>string</td><td>发起系统或组件编号。</td><td>无</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>sendSysOrCmptNo</code></td><td>string</td><td>发送系统或组件编号。</td><td>无</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>targetSysOrCmptNo</code></td><td>string</td><td>目标系统或组件编号；总行为 <code>99711200000</code>，省分行为 <code>99711200001</code>。</td><td>无</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>requestHeader.apikey</code></td><td>string</td><td>访问 APIKey。</td><td>无</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>pageNum</code></td><td>integer</td><td>分页起始页码，从 0 开始。</td><td>0</td><td>否</td></tr>
+                          <tr><td><code>pageSize</code></td><td>integer</td><td>每页记录数；示例显式传入 100。</td><td>50</td><td>否</td></tr>
+                          <tr><td><code>needCount</code></td><td>boolean</td><td>是否统计总记录数。</td><td>false</td><td>否</td></tr>
+                          <tr><td><code>orderFields</code></td><td>array&lt;string&gt;</td><td>排序字段列表，如 <code>code</code>、<code>code:desc</code> 或 <code>code:asc</code>。</td><td>无</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>requiredFields</code></td><td>array&lt;string&gt;</td><td>期望返回的属性编码，用于过滤响应属性。</td><td>无</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>conditions</code></td><td>object / array</td><td>查询条件，支持 AND、OR 与嵌套组合；示例请求使用数组。</td><td>无</td><td><span class="required">是</span></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="type-note"><strong>取值说明：</strong>pageNum、pageSize、needCount 未传时使用“默认值”列；示例为便于阅读显式传入 pageNum=0、pageSize=100、needCount。orderFields、requiredFields、conditions 无默认值，必须显式传入。</p>
+                  </section>
+
+                  <section id="doc-response" class="doc-section">
+                    <h2>响应字段</h2>
+                    <p class="section-intro">请求成功后返回状态码 200，响应主体包含以下字段。</p>
+                    <div class="table-scroll">
+                      <table>
+                        <thead><tr><th>字段编码</th><th>类型</th><th>说明</th></tr></thead>
+                        <tbody>
+                          <tr><td><code>totalRecords</code></td><td>integer</td><td>总记录数；needCount 为 false 时可能为 -1。</td></tr>
+                          <tr><td><code>dataList</code></td><td>array</td><td>资源对象列表。</td></tr>
+                          <tr><td><code>dataList.id</code></td><td>string</td><td>资源对象 ID。</td></tr>
+                          <tr><td><code>dataList.tenantId</code></td><td>string</td><td>所属租户 ID。</td></tr>
+                          <tr><td><code>dataList.classCode</code></td><td>string</td><td>资源类型编码。</td></tr>
+                          <tr><td><code>dataList.className</code></td><td>string</td><td>资源类型名称。</td></tr>
+                          <tr><td><code>dataList.objectVersion</code></td><td>integer</td><td>资源版本号。</td></tr>
+                          <tr><td><code>dataList.state</code></td><td>string</td><td>APPLY、INSERT、UPDATE 或 DELETE。</td></tr>
+                          <tr><td><code>dataList.createTime</code></td><td>string</td><td>创建时间。</td></tr>
+                          <tr><td><code>dataList.updateTime</code></td><td>string</td><td>更新时间。</td></tr>
+                          <tr><td><code>dataList.outerObjectId</code></td><td>string</td><td>外部资源对象 ID；非内联对象时为 null。</td></tr>
+                          <tr><td><code>dataList.sources</code></td><td>array&lt;string&gt;</td><td>更新过当前资源的来源列表。</td></tr>
+                          <tr><td><code>dataList.tags</code></td><td>array&lt;string&gt;</td><td>标签列表，支持单值或 KV 形式，如 city:beijing。</td></tr>
+                          <tr><td><code>dataList.resOwners</code></td><td>array&lt;string&gt;</td><td>资源纳管主体列表。</td></tr>
+                          <tr><td><code>dataList.attrCode_*</code></td><td>动态</td><td>资源模型定义的动态属性；无值属性默认被过滤。</td></tr>
+                          <tr><td><code>empty</code></td><td>boolean</td><td>是否没有数据。</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="type-note"><strong>响应示例：</strong>示例中的 dataList 只展示本次关心的字段，实际响应以 requiredFields 过滤结果为准。</p>
+                  </section>
+
+                  <section id="doc-conditions" class="doc-section">
+                    <h2>conditions 条件</h2>
+                    <p class="section-intro">单个条件由 <code>field</code>、<code>operator</code> 和 <code>value</code> 组成；<code>operator</code> 省略时默认按 <code>EQ</code> 处理。集合操作（如 <code>IN</code>、<code>NOT_IN</code>）使用 <code>values</code> 数组；组合条件使用 <code>cjt</code> 与 <code>items</code> 表示嵌套关系。多个条件默认使用 AND。</p>
+                    <div class="condition-shape" aria-label="条件结构示例">
+                      <code>{ "field": "name", "operator": "LIKE", "value": "示例" }</code>
+                    </div>
+                    <div class="condition-shape" aria-label="集合条件结构示例">
+                      <code>{ "field": "classCode", "operator": "IN", "values": ["Linux", "Windows"] }</code>
+                    </div>
+                    <div class="table-scroll">
+                      <table>
+                        <thead><tr><th>比较符</th><th>说明</th><th>支持类型</th></tr></thead>
+                        <tbody>
+                          <tr><td><code>EQ</code></td><td>等于</td><td>所有类型</td></tr>
+                          <tr><td><code>NOT_EQ</code></td><td>不等于</td><td>所有类型</td></tr>
+                          <tr><td><code>IN</code></td><td>在给定集合内</td><td>数组</td></tr>
+                          <tr><td><code>NOT_IN</code></td><td>不在给定集合内</td><td>数组</td></tr>
+                          <tr><td><code>GT</code></td><td>大于</td><td>字符串、数值、日期</td></tr>
+                          <tr><td><code>GTE</code></td><td>大于等于</td><td>字符串、数值、日期</td></tr>
+                          <tr><td><code>LT</code></td><td>小于</td><td>字符串、数值、日期</td></tr>
+                          <tr><td><code>LTE</code></td><td>小于等于</td><td>字符串、数值、日期</td></tr>
+                          <tr><td><code>RANGE</code></td><td>在范围内</td><td>字符串、数值、日期</td></tr>
+                          <tr><td><code>CONTAIN_CS</code></td><td>模糊匹配，大小写敏感</td><td>字符串</td></tr>
+                          <tr><td><code>CONTAIN_CI</code></td><td>模糊匹配，大小写不敏感</td><td>字符串</td></tr>
+                          <tr><td><code>LIKE</code></td><td>CONTAIN_CI 的别名</td><td>字符串</td></tr>
+                          <tr><td><code>IS_NULL</code></td><td>字段值为 null</td><td>所有类型</td></tr>
+                          <tr><td><code>IS_NOT_NULL</code></td><td>字段值不为 null</td><td>所有类型</td></tr>
+                          <tr><td><code>ALL_EXISTS</code></td><td>参数数组成员全部存在于目标数组</td><td>数组</td></tr>
+                          <tr><td><code>ARRAY_SIZE_EQ</code></td><td>匹配数组元素个数</td><td>数组</td></tr>
+                          <tr><td><code>PREFIX</code></td><td>匹配指定字符串开头的文本</td><td>字符串</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="type-note"><strong>value 类型：</strong>int、short、float、double、boolean、string、dateTime，以及上述类型的数组。</p>
+                    <p class="type-note"><strong>条件字段：</strong>field 为字段编码；operator 为比较符（默认 EQ）；value 为单值；values 为集合值（IN / NOT_IN 等）；cjt 与 items 描述组合条件。</p>
+                  </section>
+
+                  <section id="doc-apikey" class="doc-section">
+                    <h2>APIKey 获取</h2>
+                    <p class="security-note">生产 APIKey 请运营数据中心员工提交 ITSM 事务工单获取，详情咨询亦庄网络管理二处沈*良。</p>
+                  </section>
+                </article>
+              </div>
+            </div>
+
+            <div data-endpoint-docs="update" hidden>
+              <div class="docs-hero">
+                <div>
+                  <div class="eyebrow">CMDB OPEN API · V2</div>
+                  <h1>更新资源</h1>
+                  <p>使用 ciid 或关键属性定位资源，并提交需要更新的属性。</p>
+                </div>
+                <div class="endpoint-summary">
+                  <span class="method-doc">POST</span>
+                  <code>ciid / 关键属性更新</code>
+                </div>
+              </div>
+
+              <div class="docs-layout">
+                <aside class="docs-index" aria-label="更新资源文档目录">
+                  <a href="#doc-update-overview">接口概览</a>
+                  <a href="#doc-update-body">请求参数</a>
+                  <a href="#doc-update-response">响应示例</a>
+                  <a href="#doc-update-apikey">APIKey 获取</a>
+                </aside>
+
+                <article class="docs-content">
+                  <section id="doc-update-overview" class="doc-section">
+                    <h2>接口概览</h2>
+                    <div class="overview-grid">
+                      <div><span>请求方式</span><strong>POST</strong></div>
+                      <div><span>Content-Type</span><strong>application/json</strong></div>
+                      <div><span>资源定位</span><strong>ciid / 关键属性</strong></div>
+                      <div><span>APIKey 位置</span><strong>requestHeader.apikey</strong></div>
+                    </div>
+                    <h3 class="doc-subheading">接口地址</h3>
+                    <div class="endpoint-addresses">
+                      <div>
+                        <span>总行</span>
+                        <code>http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJK_updateCiMsg</code>
+                      </div>
+                      <div>
+                        <span>省分行</span>
+                        <code>http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJKBH_updateCiMsg</code>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="doc-update-body" class="doc-section">
+                    <h2>请求参数</h2>
+                    <p class="section-intro">以下字段对应“使用ciid 更新资源”场景中的请求示例。</p>
+                    <div class="table-scroll">
+                      <table>
+                        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+                        <tbody>
+                          <tr><td><code>globalBusiTrackNo</code></td><td>string</td><td>全局业务跟踪号。</td></tr>
+                          <tr><td><code>reqSysSriNo</code></td><td>string</td><td>请求系统流水号。</td></tr>
+                          <tr><td><code>startSysOrCmptNo</code></td><td>string</td><td>发起系统或组件编号。</td></tr>
+                          <tr><td><code>sendSysOrCmptNo</code></td><td>string</td><td>发送系统或组件编号。</td></tr>
+                          <tr><td><code>targetSysOrCmptNo</code></td><td>string</td><td>目标系统或组件编号；总行为 <code>99711200000</code>，省分行为 <code>99711200001</code>。</td></tr>
+                          <tr><td><code>requestHeader.apikey</code></td><td>string</td><td>访问 APIKey，与查询接口使用相同配置。</td></tr>
+                          <tr><td><code>id</code></td><td>string</td><td>待更新资源的 ciid；示例为 <code>693f720be86330464904d1b7</code>。</td></tr>
+                          <tr><td><code>classCode</code></td><td>string</td><td>资源类型编码；ciid 场景示例为 <code>Linux</code>。</td></tr>
+                          <tr><td><code>hostname</code></td><td>string</td><td>要更新的主机名；示例为 <code>testName</code>。</td></tr>
+                          <tr><td><code>belongBizSys</code></td><td>object</td><td>关联对象，示例包含 <code>id</code> 和 <code>name</code>。</td></tr>
+                          <tr><td><code>project_phase</code></td><td>string</td><td>要更新的 project_phase 属性；示例为 <code>"01"</code>。</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <h3 class="doc-subheading">使用关键属性更新资源</h3>
+                    <p class="section-intro">该场景不使用 id，而是用 classCode + serial_number 关键属性定位资源，再提交要更新的属性。公共请求字段与上表一致。</p>
+                    <div class="table-scroll">
+                      <table>
+                        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+                        <tbody>
+                          <tr><td><code>classCode</code></td><td>string</td><td>资源类型编码；关键属性场景示例为 <code>GPU</code>。</td></tr>
+                          <tr><td><code>serial_number</code></td><td>string</td><td>资源序列号，作为关键属性定位资源；示例为 <code>69A12A6400A02F1F5B52147383D00485144301E3</code>。</td></tr>
+                          <tr><td><code>usersync</code></td><td>string</td><td>要更新的 usersync 属性；示例为 <code>hf_sync_yz_01</code>。</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="type-note"><strong>两种场景分别对应两种定位方式：</strong>提供 <code>id</code>（ciid）时按 ciid 更新；提供 <code>classCode</code> + <code>serial_number</code> 时按关键属性更新。</p>
+                  </section>
+
+                  <section id="doc-update-response" class="doc-section">
+                    <h2>响应示例</h2>
+                    <p class="section-intro">两个更新场景在总行、省分行使用相同的响应示例。</p>
+                    <div class="condition-shape" aria-label="更新资源响应示例">
+                      <code>{ "id": "693f720be86330464904d1b7" }</code>
+                    </div>
+                  </section>
+
+                  <section id="doc-update-apikey" class="doc-section">
+                    <h2>APIKey 获取</h2>
+                    <p class="security-note">生产 APIKey 请运营数据中心员工提交 ITSM 事务工单获取，详情咨询亦庄网络管理二处沈*良。</p>
+                  </section>
+                </article>
+              </div>
+            </div>
+
+            <div data-endpoint-docs="create" hidden>
+              <div class="docs-hero">
+                <div>
+                  <div class="eyebrow">CMDB OPEN API · V2</div>
+                  <h1>新增资源</h1>
+                  <p>新增 Linux 资源，支持总行和省分行接入。</p>
+                </div>
+                <div class="endpoint-summary">
+                  <span class="method-doc">POST</span>
+                  <code>总行 / 省分行双入口</code>
+                </div>
+              </div>
+
+              <div class="docs-layout">
+                <aside class="docs-index" aria-label="新增资源文档目录">
+                  <a href="#doc-create-overview">接口概览</a>
+                  <a href="#doc-create-body">请求参数</a>
+                  <a href="#doc-create-response">响应示例</a>
+                  <a href="#doc-create-apikey">APIKey 获取</a>
+                </aside>
+
+                <article class="docs-content">
+                  <section id="doc-create-overview" class="doc-section">
+                    <h2>接口概览</h2>
+                    <div class="overview-grid">
+                      <div><span>请求方式</span><strong>POST</strong></div>
+                      <div><span>Content-Type</span><strong>application/json</strong></div>
+                      <div><span>资源类型</span><strong>Linux</strong></div>
+                      <div><span>响应内容</span><strong>资源 id</strong></div>
+                    </div>
+                    <h3 class="doc-subheading">接口地址</h3>
+                    <div class="endpoint-addresses">
+                      <div>
+                        <span>总行</span>
+                        <code>http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJK_createCiMsg</code>
+                      </div>
+                      <div>
+                        <span>省分行</span>
+                        <code>http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJKBH_createCiMsg</code>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="doc-create-body" class="doc-section">
+                    <h2>请求参数</h2>
+                    <p class="section-intro">以下字段对应“新增资源”场景，总行、省分行请求体的字段结构一致。</p>
+                    <div class="table-scroll">
+                      <table>
+                        <thead><tr><th>字段</th><th>类型</th><th>说明</th><th>必填</th></tr></thead>
+                        <tbody>
+                          <tr><td><code>globalBusiTrackNo</code></td><td>string</td><td>全局业务跟踪号。</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>reqSysSriNo</code></td><td>string</td><td>请求系统流水号。</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>startSysOrCmptNo</code></td><td>string</td><td>发起系统或组件编号。</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>sendSysOrCmptNo</code></td><td>string</td><td>发送系统或组件编号。</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>targetSysOrCmptNo</code></td><td>string</td><td>目标系统或组件编号；总行为 <code>99711200000</code>，省分行为 <code>99711200001</code>。</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>requestHeader.apikey</code></td><td>string</td><td>访问 APIKey。</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>classCode</code></td><td>string</td><td>资源类型编码；示例为 <code>Linux</code>。</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>name</code></td><td>string</td><td>资源名称；示例为 <code>Linux资源1.1.1.1</code>。</td><td><span class="required">是</span></td></tr>
+                          <tr><td><code>ip</code></td><td>string</td><td>资源 IP；示例为 <code>1.1.1.1</code>。</td><td><span class="required">是</span></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+
+                  <section id="doc-create-response" class="doc-section">
+                    <h2>响应示例</h2>
+                    <p class="section-intro">总行、省分行使用相同的响应示例。</p>
+                    <div class="condition-shape" aria-label="新增资源响应示例">
+                      <code>{ "id": "693f720be86330464904d1b7" }</code>
+                    </div>
+                  </section>
+
+                  <section id="doc-create-apikey" class="doc-section">
+                    <h2>APIKey 获取</h2>
+                    <p class="security-note">生产 APIKey 请运营数据中心员工提交 ITSM 事务工单获取，详情咨询亦庄网络管理二处沈*良。</p>
+                  </section>
+                </article>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="apiKeyTooltip" class="request-tooltip" role="tooltip" hidden>测试环境通用 apikey，生产环境需提工单申请</div>
+    <div id="targetSystemTooltip" class="request-tooltip" role="tooltip" hidden>统一监控系统(总行)系统平台号</div>
+    <div id="applicantSystemTooltip" class="request-tooltip" role="tooltip" hidden>申请系统系统平台号</div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script id="cmdb-mock-data">
+      (function () {
+        "use strict";
+
+        window.CMDB_MOCK_DATA = Object.freeze({
+          totalRecords: 3,
+          dataList: [
+            {
+              id: "mock-resource-001",
+              tenantId: "mock-tenant",
+              classCode: "PCServer",
+              className: "物理服务器",
+              name: "示例计算节点 01",
+              objectVersion: 1,
+              state: "APPLY",
+              createTime: "2026-01-08 09:30:00",
+              updateTime: "2026-09-01 14:20:12",
+              outerObjectId: null,
+              sources: ["mock-import"],
+              tags: ["environment:demo", "city:sample"],
+              resOwners: ["mock-operations-team"],
+              managementIp: "192.0.2.11"
+            },
+            {
+              id: "mock-resource-002",
+              tenantId: "mock-tenant",
+              classCode: "NetworkDevice",
+              className: "网络设备",
+              name: "示例核心交换机 01",
+              objectVersion: 3,
+              state: "APPLY",
+              createTime: "2026-02-16 11:05:30",
+              updateTime: "2026-09-03 08:45:00",
+              outerObjectId: null,
+              sources: ["mock-discovery"],
+              tags: ["environment:demo", "role:core"],
+              resOwners: ["mock-network-team"],
+              managementIp: "198.51.100.21"
+            },
+            {
+              id: "mock-resource-003",
+              tenantId: "mock-tenant",
+              classCode: "BusinessSystem",
+              className: "业务系统",
+              name: "示例业务系统",
+              objectVersion: 2,
+              state: "APPLY",
+              createTime: "2026-03-20 15:40:18",
+              updateTime: "2026-09-05 17:10:42",
+              outerObjectId: "mock-external-003",
+              sources: ["mock-manual"],
+              tags: ["environment:demo", "level:important"],
+              resOwners: ["mock-application-team"],
+              systemCode: "MOCK-SYS-001"
+            }
+          ],
+          empty: false
+        });
+      })();
+    </script>
+    <script id="cmdb-scroll-query">
+      (function () {
+        "use strict";
+
+        window.CMDB_SCENARIOS = window.CMDB_SCENARIOS || {};
+        window.CMDB_SCENARIOS["scroll-query"] = Object.freeze({
+          id: "scroll-query",
+          name: "滚动查询",
+          label: "滚动查询",
+          description: "按 id 倒序分页，通过上一页最小 id 继续查询。",
+          requestBody: {
+            globalBusiTrackNo: "99714500000202411261732613089373",
+            reqSysSriNo: "2025050808002",
+            startSysOrCmptNo: "99714500000",
+            sendSysOrCmptNo: "99714500000",
+            targetSysOrCmptNo: "99711200000",
+            requestHeader: {
+              apikey: "978e35358819434a8c4533b4c116de37"
+            },
+            needCount: false,
+            pageNum: 0,
+            pageSize: 100,
+            orderFields: ["id:desc"],
+            requiredFields: ["id", "name", "ip", "classCode"],
+            conditions: [
+              {
+                field: "id",
+                operator: "LT",
+                value: "5e5cce4e4b8a343233e672fb"
+              },
+              {
+                field: "classCode",
+                operator: "EQ",
+                value: "Linux"
+              }
+            ]
+          },
+          responseBody: {
+            totalRecords: -1,
+            dataList: [
+              {
+                id: "6aa0d803f466a448887384d2",
+                classCode: "Linux",
+                name: "中邮理财合肥2026ES标准云1-子公司系统-理财子公司-统一监控系统-redis缓存数据库001n003b",
+                ip: "11.147.199.21"
+              },
+              {
+                id: "6aa0d803e637e9265d17cb80",
+                classCode: "Linux",
+                name: "中邮理财合肥2026ES标准云1-子公司系统-理财子公司-统一监控系统-后端管理服务器-003",
+                ip: "11.147.193.77"
+              },
+              {
+                id: "6aa0d803a956780e4e458144",
+                classCode: "Linux",
+                name: "中邮理财合肥2026ES标准云1-子公司系统-理财子公司-统一监控系统-doris-001",
+                ip: "11.147.199.11"
+              }
+            ],
+            empty: false
+          }
+        });
+      })();
+    </script>
+    <script id="cmdb-multi-resource-query">
+      (function () {
+        "use strict";
+
+        window.CMDB_SCENARIOS = window.CMDB_SCENARIOS || {};
+        window.CMDB_SCENARIOS["multi-resource-query"] = Object.freeze({
+          id: "multi-resource-query",
+          name: "多种类型资源查询",
+          label: "多种类型资源查询",
+          description: "使用 IN 操作符同时查询 Linux 和 Windows 类型资源。",
+          requestBody: {
+            globalBusiTrackNo: "99714500000202411261732613089373",
+            reqSysSriNo: "2025050808002",
+            startSysOrCmptNo: "99714500000",
+            sendSysOrCmptNo: "99714500000",
+            targetSysOrCmptNo: "99711200000",
+            requestHeader: {
+              apikey: "978e35358819434a8c4533b4c116de37"
+            },
+            needCount: true,
+            pageNum: 0,
+            pageSize: 100,
+            orderFields: ["id:desc"],
+            requiredFields: ["name", "ip", "classCode"],
+            conditions: [
+              {
+                field: "classCode",
+                operator: "IN",
+                values: ["Linux", "Windows"]
+              }
+            ]
+          },
+          responseBody: {
+            totalRecords: 67980,
+            dataList: [
+              {
+                classCode: "Linux",
+                name: "25.28.107.102",
+                ip: "25.28.107.102"
+              },
+              {
+                classCode: "Linux",
+                name: "25.28.107.80",
+                ip: "25.28.107.80"
+              },
+              {
+                classCode: "Linux",
+                name: "25.28.107.54",
+                ip: "25.28.107.54"
+              }
+            ],
+            empty: false
+          }
+        });
+      })();
+    </script>
+    <script id="cmdb-fuzzy-query">
+      (function () {
+        "use strict";
+
+        window.CMDB_SCENARIOS = window.CMDB_SCENARIOS || {};
+        window.CMDB_SCENARIOS["fuzzy-query"] = Object.freeze({
+          id: "fuzzy-query",
+          name: "模糊查询",
+          label: "模糊查询",
+          description: "使用 LIKE 操作符按资源名称进行模糊查询。",
+          requestBody: {
+            globalBusiTrackNo: "99714500000202411261732613089373",
+            reqSysSriNo: "2025050808002",
+            startSysOrCmptNo: "99714500000",
+            sendSysOrCmptNo: "99714500000",
+            targetSysOrCmptNo: "99711200000",
+            requestHeader: {
+              apikey: "978e35358819434a8c4533b4c116de37"
+            },
+            needCount: true,
+            pageNum: 0,
+            pageSize: 100,
+            orderFields: ["id:desc"],
+            requiredFields: ["name", "ip", "classCode"],
+            conditions: [
+              {
+                field: "name",
+                operator: "LIKE",
+                value: "统一监控"
+              },
+              {
+                field: "classCode",
+                operator: "EQ",
+                value: "Linux"
+              }
+            ]
+          },
+          responseBody: {
+            totalRecords: 590,
+            dataList: [
+              {
+                classCode: "Linux",
+                name: "合肥2018浪潮核心云-统一监控系统-运维自动化1",
+                ip: "22.*.*.5"
+              },
+              {
+                classCode: "Linux",
+                name: "合肥2018浪潮核心云-统一监控系统-运维自动化2",
+                ip: "22.*.*.6"
+              },
+              {
+                classCode: "Linux",
+                name: "合肥2018浪潮核心云-统一监控系统- 服务流程管理+信息系统运行健康度1",
+                ip: "22.*.*.9"
+              }
+            ],
+            empty: false
+          }
+        });
+      })();
+    </script>
+    <script id="cmdb-update-by-ciid">
+      (function () {
+        "use strict";
+
+        window.CMDB_SCENARIOS = window.CMDB_SCENARIOS || {};
+        window.CMDB_SCENARIOS["update-by-ciid"] = Object.freeze({
+          id: "update-by-ciid",
+          name: "使用ciid 更新资源",
+          label: "使用ciid 更新资源",
+          description: "通过资源 id（ciid）定位 Linux 资源，更新主机名、业务系统和 工程阶段 属性。",
+          requestBody: {
+            globalBusiTrackNo: "99714500000202411261732613089373",
+            reqSysSriNo: "2025050808002",
+            startSysOrCmptNo: "99714500000",
+            sendSysOrCmptNo: "99714500000",
+            targetSysOrCmptNo: "99711200000",
+            requestHeader: {
+              apikey: "978e35358819434a8c4533b4c116de37"
+            },
+            id: "693f720be86330464904d1b7",
+            classCode: "Linux",
+            hostname: "testName",
+            belongBizSys: {
+              id: "676e0c6c909b8a7ad66d932b",
+              name: "2022年第一批通用硬件工程"
+            },
+            project_phase: "01"
+          },
+          responseBody: {
+            id: "693f720be86330464904d1b7"
+          }
+        });
+      })();
+    </script>
+    <script id="cmdb-update-by-key-attributes">
+      (function () {
+        "use strict";
+
+        window.CMDB_SCENARIOS = window.CMDB_SCENARIOS || {};
+        window.CMDB_SCENARIOS["update-by-key-attributes"] = Object.freeze({
+          id: "update-by-key-attributes",
+          name: "使用关键属性更新资源",
+          label: "使用关键属性更新资源",
+          description: "通过 classCode 和 serial_number 关键属性定位 GPU 资源，更新 usersync 属性。",
+          requestBody: {
+            globalBusiTrackNo: "99714500000202411261732613089373",
+            reqSysSriNo: "2025050808002",
+            startSysOrCmptNo: "99714500000",
+            sendSysOrCmptNo: "99714500000",
+            targetSysOrCmptNo: "99711200000",
+            requestHeader: {
+              apikey: "978e35358819434a8c4533b4c116de37"
+            },
+            classCode: "GPU",
+            serial_number: "69A12A6400A02F1F5B52147383D00485144301E3",
+            usersync: "hf_sync_yz_01"
+          },
+          responseBody: {
+            id: "693f720be86330464904d1b7"
+          }
+        });
+      })();
+    </script>
+    <script id="cmdb-create-resource">
+      (function () {
+        "use strict";
+
+        window.CMDB_SCENARIOS = window.CMDB_SCENARIOS || {};
+        window.CMDB_SCENARIOS["create-resource"] = Object.freeze({
+          id: "create-resource",
+          name: "新增资源",
+          label: "新增资源",
+          description: "新增 Linux 资源，名称为 Linux资源1.1.1.1，IP 为 1.1.1.1。",
+          requestBody: {
+            globalBusiTrackNo: "99714500000202411261732613089373",
+            reqSysSriNo: "2025050808002",
+            startSysOrCmptNo: "99714500000",
+            sendSysOrCmptNo: "99714500000",
+            targetSysOrCmptNo: "99711200000",
+            requestHeader: {
+              apikey: "978e35358819434a8c4533b4c116de37"
+            },
+            classCode: "Linux",
+            name: "Linux资源1.1.1.1",
+            ip: "1.1.1.1"
+          },
+          responseBody: {
+            id: "693f720be86330464904d1b7"
+          }
+        });
+      })();
+    </script>
+    <script id="cmdb-app">
+      (function () {
+        "use strict";
+
+        const accounts = Object.freeze({
+          query: { password: "123", endpointIds: ["query"] },
+          update: { password: "123", endpointIds: ["query", "update"] },
+          create: { password: "123", endpointIds: ["query", "update", "create"] }
+        });
+
+        const sessionKey = "cmdb-api-console.session.v1";
+
+        const state = {
+          user: null,
+          endpointId: "query",
+          branch: "head-office",
+          scenarioId: "scroll-query",
+          selectedScenarios: {
+            query: "scroll-query",
+            update: "update-by-ciid",
+            create: "create-resource"
+          },
+          responseText: "",
+          toastTimer: null
+        };
+
+        const endpointConfig = {
+          query: {
+            label: "查询资源",
+            scenarioIds: ["scroll-query", "multi-resource-query", "fuzzy-query"]
+          },
+          update: {
+            label: "更新资源",
+            urls: {
+              "head-office": "http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJK_updateCiMsg",
+              provincial: "http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJKBH_updateCiMsg"
+            },
+            scenarioIds: ["update-by-ciid", "update-by-key-attributes"]
+          },
+          create: {
+            label: "新增资源",
+            urls: {
+              "head-office": "http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJK_createCiMsg",
+              provincial: "http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJKBH_createCiMsg"
+            },
+            scenarioIds: ["create-resource"]
+          }
+        };
+
+        const branchConfig = {
+          "head-office": {
+            label: "总行",
+            targetSysOrCmptNo: "99711200000",
+            targetSystemHint: "统一监控系统(总行)系统平台号",
+            url: "http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJK_getCiMsgBak"
+          },
+          provincial: {
+            label: "省分行",
+            targetSysOrCmptNo: "99711200001",
+            targetSystemHint: "统一监控系统(分行)系统平台号",
+            url: "http://20.201.23.145:7610/esbHttpSrv/sendPostData/99714500000_TYJKBH_getCiMsg"
+          }
+        };
+
+        const elements = {
+          loginView: document.getElementById("loginView"),
+          loginForm: document.getElementById("loginForm"),
+          loginUsername: document.getElementById("loginUsername"),
+          loginPassword: document.getElementById("loginPassword"),
+          loginError: document.getElementById("loginError"),
+          appShell: document.getElementById("appShell"),
+          currentUser: document.getElementById("currentUser"),
+          logoutButton: document.getElementById("logoutButton"),
+          endpointList: document.querySelector(".endpoint-list"),
+          viewButtons: Array.from(document.querySelectorAll("[data-view]")),
+          viewPanels: Array.from(document.querySelectorAll("[data-view-panel]")),
+          endpointButtons: Array.from(document.querySelectorAll("[data-endpoint]")),
+          endpointDocs: Array.from(document.querySelectorAll("[data-endpoint-docs]")),
+          endpointTitle: document.getElementById("endpointTitle"),
+          tabButtons: Array.from(document.querySelectorAll("[data-tab]")),
+          tabPanels: Array.from(document.querySelectorAll("[data-tab-panel]")),
+          branchButtons: Array.from(document.querySelectorAll("[data-branch]")),
+          branchContext: document.getElementById("branchContext"),
+          requestUrl: document.getElementById("requestUrl"),
+          bodyPanel: document.getElementById("bodyPanel"),
+          scenarioPicker: document.getElementById("scenarioPicker"),
+          scenarioSelect: document.getElementById("scenarioSelect"),
+          scenarioDescription: document.getElementById("scenarioDescription"),
+          editorToolbar: document.getElementById("editorToolbar"),
+          requestEditor: document.getElementById("requestEditor"),
+          requestEmpty: document.getElementById("requestEmpty"),
+          copyRequestButton: document.getElementById("copyRequest"),
+          copyButton: document.getElementById("copyResponse"),
+          responseMeta: document.getElementById("responseMeta"),
+          responseBranch: document.getElementById("responseBranch"),
+          responseScenario: document.getElementById("responseScenario"),
+          responseSize: document.getElementById("responseSize"),
+          responseEmpty: document.getElementById("responseEmpty"),
+          responseOutput: document.getElementById("responseOutput"),
+          requestBody: document.getElementById("requestBody"),
+          bodyLineNumbers: document.getElementById("bodyLineNumbers"),
+          apiKeyTooltip: document.getElementById("apiKeyTooltip"),
+          targetSystemTooltip: document.getElementById("targetSystemTooltip"),
+          applicantSystemTooltip: document.getElementById("applicantSystemTooltip"),
+          toast: document.getElementById("toast")
+        };
+
+        let activeRequestHint = null;
+
+        function canAccessEndpoint(endpointId) {
+          return Boolean(state.user && state.user.endpointIds.includes(endpointId));
+        }
+
+        function applyAccountPermissions() {
+          elements.endpointButtons.forEach((button) => {
+            const allowed = canAccessEndpoint(button.dataset.endpoint);
+            button.hidden = !allowed;
+            button.disabled = !allowed;
+            button.classList.remove("is-selected");
+            button.setAttribute("aria-pressed", "false");
+          });
+          elements.endpointDocs.forEach((panel) => {
+            panel.hidden = true;
+          });
+          elements.endpointList.style.setProperty("--endpoint-columns", state.user ? state.user.endpointIds.length : 1);
+        }
+
+        function clearLoginError() {
+          elements.loginError.hidden = true;
+          elements.loginError.textContent = "";
+          elements.loginUsername.removeAttribute("aria-invalid");
+          elements.loginPassword.removeAttribute("aria-invalid");
+        }
+
+        function saveSession(username) {
+          try {
+            if (username) {
+              window.sessionStorage.setItem(sessionKey, JSON.stringify({ username }));
+            } else {
+              window.sessionStorage.removeItem(sessionKey);
+            }
+          } catch (_error) {
+            // 会话存储不可用时，仍允许在当前页面内登录和退出。
+          }
+        }
+
+        function readSession() {
+          try {
+            const saved = window.sessionStorage.getItem(sessionKey);
+            if (!saved) return null;
+            const session = JSON.parse(saved);
+            if (session && typeof session.username === "string" && Object.prototype.hasOwnProperty.call(accounts, session.username)) {
+              return session.username;
+            }
+          } catch (_error) {
+            // 无效或不可读取的记录不恢复登录。
+          }
+          saveSession(null);
+          return null;
+        }
+
+        function startSession(username) {
+          if (!Object.prototype.hasOwnProperty.call(accounts, username)) return false;
+          const account = accounts[username];
+          state.user = { username, endpointIds: account.endpointIds };
+          applyAccountPermissions();
+          elements.currentUser.textContent = username;
+          elements.logoutButton.setAttribute("aria-label", `退出登录，当前账号 ${username}`);
+          elements.loginForm.reset();
+          clearLoginError();
+          elements.loginView.hidden = true;
+          elements.appShell.hidden = false;
+          switchEndpoint("query");
+          elements.endpointButtons.find((button) => !button.hidden).focus();
+          return true;
+        }
+
+        function showLogin(focusUsername) {
+          hideRequestHint();
+          state.user = null;
+          state.endpointId = null;
+          state.scenarioId = null;
+          state.branch = "head-office";
+          state.selectedScenarios = {
+            query: "scroll-query",
+            update: "update-by-ciid",
+            create: "create-resource"
+          };
+          window.clearTimeout(state.toastTimer);
+          elements.toast.classList.remove("is-visible");
+          elements.toast.textContent = "";
+          elements.appShell.hidden = true;
+          elements.loginView.hidden = false;
+          elements.currentUser.textContent = "";
+          elements.logoutButton.setAttribute("aria-label", "退出登录");
+          elements.endpointTitle.textContent = "";
+          elements.requestUrl.textContent = "";
+          elements.scenarioSelect.replaceChildren();
+          elements.scenarioSelect.disabled = true;
+          elements.scenarioPicker.hidden = true;
+          elements.scenarioDescription.textContent = "";
+          elements.viewPanels.forEach((panel) => {
+            panel.hidden = true;
+          });
+          applyAccountPermissions();
+          renderRequest(null);
+          renderResponse(null);
+          document.querySelectorAll("#headersPanel input").forEach((input) => {
+            input.value = input.defaultValue;
+            if (input.type === "checkbox") input.checked = input.defaultChecked;
+          });
+          document.querySelector(".endpoint-group").open = true;
+          elements.loginForm.reset();
+          clearLoginError();
+          window.scrollTo(0, 0);
+          if (focusUsername) elements.loginUsername.focus();
+        }
+
+        function login(event) {
+          event.preventDefault();
+          const username = elements.loginUsername.value.trim();
+          const account = Object.prototype.hasOwnProperty.call(accounts, username) ? accounts[username] : null;
+          if (!account || elements.loginPassword.value !== account.password) {
+            elements.loginError.textContent = "账号或密码不正确，请重试。";
+            elements.loginError.hidden = false;
+            elements.loginUsername.setAttribute("aria-invalid", "true");
+            elements.loginPassword.setAttribute("aria-invalid", "true");
+            elements.loginPassword.value = "";
+            elements.loginPassword.focus();
+            return;
+          }
+
+          startSession(username);
+          saveSession(username);
+        }
+
+        function switchView(viewName) {
+          if (!canAccessEndpoint(state.endpointId) || !["console", "docs"].includes(viewName)) return;
+          hideRequestHint();
+          elements.viewButtons.forEach((button) => {
+            const isActive = button.dataset.view === viewName;
+            button.classList.toggle("is-active", isActive);
+            button.setAttribute("aria-current", isActive ? "page" : "false");
+          });
+
+          elements.viewPanels.forEach((panel) => {
+            const isActive = panel.dataset.viewPanel === viewName;
+            panel.classList.toggle("is-active", isActive);
+            panel.hidden = !isActive;
+          });
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function switchTab(tabName) {
+          if (!canAccessEndpoint(state.endpointId)) return;
+          hideRequestHint();
+          elements.tabButtons.forEach((button) => {
+            const isActive = button.dataset.tab === tabName;
+            button.classList.toggle("is-active", isActive);
+            button.setAttribute("aria-selected", String(isActive));
+            button.tabIndex = isActive ? 0 : -1;
+          });
+
+          elements.tabPanels.forEach((panel) => {
+            const isActive = panel.dataset.tabPanel === tabName;
+            panel.classList.toggle("is-active", isActive);
+            panel.hidden = !isActive;
+          });
+        }
+
+        function updateRequestAddress() {
+          if (!canAccessEndpoint(state.endpointId)) return;
+          const isQuery = state.endpointId === "query";
+          const config = branchConfig[state.branch];
+          elements.branchButtons.forEach((button) => {
+            const isActive = button.dataset.branch === state.branch;
+            button.classList.toggle("is-active", isActive);
+            button.setAttribute("aria-pressed", String(isActive));
+          });
+          elements.branchContext.textContent = config.label;
+          elements.responseBranch.textContent = config.label;
+          elements.requestUrl.textContent = isQuery ? config.url : endpointConfig[state.endpointId].urls[state.branch];
+          elements.requestUrl.scrollLeft = 0;
+        }
+
+        function switchEndpoint(endpointId) {
+          const endpoint = endpointConfig[endpointId];
+          if (!endpoint || !canAccessEndpoint(endpointId)) return;
+
+          state.endpointId = endpointId;
+          elements.endpointButtons.forEach((button) => {
+            const isActive = button.dataset.endpoint === endpointId;
+            button.classList.toggle("is-selected", isActive);
+            button.setAttribute("aria-pressed", String(isActive));
+          });
+          elements.endpointDocs.forEach((panel) => {
+            panel.hidden = !canAccessEndpoint(panel.dataset.endpointDocs) || panel.dataset.endpointDocs !== endpointId;
+          });
+          elements.endpointTitle.textContent = endpoint.label;
+          elements.scenarioSelect.replaceChildren(...endpoint.scenarioIds.map((id) => {
+            const scenario = getScenario(id);
+            return new Option(scenario.name, id);
+          }));
+          const hasScenarios = endpoint.scenarioIds.length > 0;
+          elements.scenarioPicker.hidden = !hasScenarios;
+          elements.scenarioSelect.disabled = !hasScenarios;
+          updateRequestAddress();
+          if (hasScenarios) {
+            switchScenario(state.selectedScenarios[endpointId] || endpoint.scenarioIds[0], false);
+          } else {
+            state.scenarioId = null;
+            elements.scenarioDescription.textContent = "";
+            renderRequest(null);
+            renderResponse(null);
+          }
+          switchTab("body");
+          switchView("console");
+        }
+
+        function switchBranch(branchName) {
+          const config = branchConfig[branchName];
+          if (!canAccessEndpoint(state.endpointId) || !config || state.branch === branchName) return;
+
+          state.branch = branchName;
+          updateRequestAddress();
+          const scenario = getScenario(state.scenarioId);
+          renderRequest(scenario);
+          renderResponse(scenario);
+          showToast(`已切换到${config.label}`);
+        }
+
+        function getScenario(scenarioId) {
+          return window.CMDB_SCENARIOS && window.CMDB_SCENARIOS[scenarioId];
+        }
+
+        function hideRequestHint() {
+          elements.apiKeyTooltip.hidden = true;
+          elements.targetSystemTooltip.hidden = true;
+          elements.applicantSystemTooltip.hidden = true;
+          activeRequestHint = null;
+        }
+
+        function showRequestHint(anchor, tooltip) {
+          if (!canAccessEndpoint(state.endpointId) || !anchor.isConnected) return;
+          const anchorRect = anchor.getBoundingClientRect();
+          if (!anchorRect.width || !anchorRect.height) return;
+          hideRequestHint();
+          activeRequestHint = anchor;
+          tooltip.hidden = false;
+          const tooltipRect = tooltip.getBoundingClientRect();
+          const viewportWidth = document.documentElement.clientWidth;
+          const left = Math.max(12, Math.min(anchorRect.right - tooltipRect.width, viewportWidth - tooltipRect.width - 12));
+          const above = anchorRect.top - tooltipRect.height - 8;
+          const top = above >= 8 ? above : anchorRect.bottom + 8;
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${Math.max(8, Math.min(top, window.innerHeight - tooltipRect.height - 8))}px`;
+        }
+
+        function addRequestHint(fieldName, value, label, tooltip) {
+          if (typeof value !== "string" || !value) return;
+          const literal = JSON.stringify(value);
+          const field = `${JSON.stringify(fieldName)}: ${literal}`;
+          const textNode = Array.from(elements.requestBody.childNodes).find((node) =>
+            node.nodeType === Node.TEXT_NODE && node.textContent.includes(field)
+          );
+          if (!textNode) return;
+          const requestText = textNode.textContent;
+          const start = requestText.indexOf(field);
+          const end = start + field.length;
+          const tailStart = end - Math.min(6, literal.length);
+          const tail = document.createElement("span");
+          tail.className = "request-field-tail";
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "request-field-info";
+          button.setAttribute("aria-label", label);
+          button.setAttribute("aria-describedby", tooltip.id);
+          button.addEventListener("pointerenter", () => showRequestHint(button, tooltip));
+          button.addEventListener("pointerleave", () => {
+            if (document.activeElement !== button) hideRequestHint();
+          });
+          button.addEventListener("focus", () => showRequestHint(button, tooltip));
+          button.addEventListener("blur", hideRequestHint);
+          button.addEventListener("click", () => showRequestHint(button, tooltip));
+          tail.append(document.createTextNode(requestText.slice(tailStart, end)), button);
+          textNode.replaceWith(
+            document.createTextNode(requestText.slice(0, tailStart)),
+            tail,
+            document.createTextNode(requestText.slice(end))
+          );
+        }
+
+        function renderRequest(scenario) {
+          if (scenario && !canAccessEndpoint(state.endpointId)) return;
+          hideRequestHint();
+          const hasRequest = Boolean(scenario && scenario.requestBody != null);
+          const requestBody = hasRequest ? {
+            ...scenario.requestBody,
+            targetSysOrCmptNo: branchConfig[state.branch].targetSysOrCmptNo
+          } : null;
+          const requestText = hasRequest ? JSON.stringify(requestBody, null, 2) : "";
+          elements.requestBody.textContent = requestText;
+          if (hasRequest) {
+            if (requestBody.requestHeader) {
+              addRequestHint("apikey", requestBody.requestHeader.apikey, "APIKey 申请说明", elements.apiKeyTooltip);
+            }
+            elements.targetSystemTooltip.textContent = branchConfig[state.branch].targetSystemHint;
+            addRequestHint("targetSysOrCmptNo", requestBody.targetSysOrCmptNo, "目标系统平台号说明", elements.targetSystemTooltip);
+            addRequestHint("startSysOrCmptNo", requestBody.startSysOrCmptNo, "发起系统平台号说明", elements.applicantSystemTooltip);
+            addRequestHint("sendSysOrCmptNo", requestBody.sendSysOrCmptNo, "发送系统平台号说明", elements.applicantSystemTooltip);
+          }
+          elements.copyRequestButton.disabled = !hasRequest;
+          elements.requestEditor.hidden = !hasRequest;
+          elements.editorToolbar.hidden = !hasRequest;
+          elements.requestEmpty.hidden = hasRequest;
+          elements.bodyPanel.classList.toggle("is-empty", !hasRequest);
+          elements.requestBody.scrollTop = 0;
+          elements.requestBody.scrollLeft = 0;
+          elements.bodyLineNumbers.scrollTop = 0;
+          updateLineNumbers();
+        }
+
+        function renderResponse(scenario) {
+          if (scenario && !canAccessEndpoint(state.endpointId)) return;
+          const hasResponse = Boolean(scenario && scenario.responseBody != null);
+          state.responseText = hasResponse ? JSON.stringify(scenario.responseBody, null, 2) : "";
+          elements.responseOutput.textContent = state.responseText;
+          elements.responseOutput.hidden = !hasResponse;
+          elements.responseEmpty.hidden = hasResponse;
+          elements.responseMeta.hidden = !hasResponse;
+          elements.responseBranch.textContent = branchConfig[state.branch].label;
+          elements.responseScenario.textContent = scenario ? scenario.name : "";
+          elements.responseSize.textContent = formatBytes(byteLength(state.responseText));
+          elements.copyButton.disabled = !hasResponse;
+          elements.responseOutput.scrollTop = 0;
+          elements.responseOutput.scrollLeft = 0;
+        }
+
+        function switchScenario(scenarioId, announce) {
+          const scenario = getScenario(scenarioId);
+          if (!canAccessEndpoint(state.endpointId) || !scenario || !endpointConfig[state.endpointId].scenarioIds.includes(scenarioId)) return;
+
+          state.scenarioId = scenarioId;
+          state.selectedScenarios[state.endpointId] = scenarioId;
+          elements.scenarioSelect.value = scenarioId;
+          elements.scenarioDescription.textContent = scenario.description;
+          renderRequest(scenario);
+          renderResponse(scenario);
+
+          if (announce) showToast(`已切换到${scenario.label}`);
+        }
+
+        function updateLineNumbers() {
+          const count = elements.requestBody.textContent ? elements.requestBody.textContent.split("\n").length : 0;
+          elements.bodyLineNumbers.textContent = Array.from(
+            { length: count },
+            (_, index) => index + 1
+          ).join("\n");
+        }
+
+        function byteLength(text) {
+          if (typeof TextEncoder !== "undefined") {
+            return new TextEncoder().encode(text).length;
+          }
+          return unescape(encodeURIComponent(text)).length;
+        }
+
+        function formatBytes(bytes) {
+          if (bytes < 1024) return `${bytes} B`;
+          return `${(bytes / 1024).toFixed(1)} KB`;
+        }
+
+        function showToast(message) {
+          if (!state.user) return;
+          window.clearTimeout(state.toastTimer);
+          elements.toast.textContent = message;
+          elements.toast.classList.add("is-visible");
+          state.toastTimer = window.setTimeout(() => {
+            elements.toast.classList.remove("is-visible");
+          }, 1800);
+        }
+
+        function legacyCopy(text) {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          const didCopy = document.execCommand("copy");
+          document.body.removeChild(textarea);
+          return didCopy;
+        }
+
+        async function copyJson(text, label) {
+          if (!canAccessEndpoint(state.endpointId) || !text) return;
+
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(text);
+            } else if (!legacyCopy(text)) {
+              throw new Error("copy unavailable");
+            }
+            showToast(`${label} JSON 已复制`);
+          } catch (_error) {
+            showToast(`复制失败，请手动选择${label}内容`);
+          }
+        }
+
+        elements.loginForm.addEventListener("submit", login);
+        elements.loginUsername.addEventListener("input", clearLoginError);
+        elements.loginPassword.addEventListener("input", clearLoginError);
+        elements.logoutButton.addEventListener("click", () => {
+          saveSession(null);
+          showLogin(true);
+        });
+
+        elements.viewButtons.forEach((button) => {
+          button.addEventListener("click", () => switchView(button.dataset.view));
+        });
+
+        elements.endpointButtons.forEach((button) => {
+          button.addEventListener("click", () => switchEndpoint(button.dataset.endpoint));
+        });
+
+        elements.tabButtons.forEach((button) => {
+          button.addEventListener("click", () => switchTab(button.dataset.tab));
+          button.addEventListener("keydown", (event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            const currentIndex = elements.tabButtons.indexOf(button);
+            const offset = event.key === "ArrowRight" ? 1 : -1;
+            const nextIndex = (currentIndex + offset + elements.tabButtons.length) % elements.tabButtons.length;
+            const nextButton = elements.tabButtons[nextIndex];
+            switchTab(nextButton.dataset.tab);
+            nextButton.focus();
+          });
+        });
+
+        elements.branchButtons.forEach((button) => {
+          button.addEventListener("click", () => switchBranch(button.dataset.branch));
+        });
+
+        elements.scenarioSelect.addEventListener("change", () => {
+          switchScenario(elements.scenarioSelect.value, true);
+        });
+
+        elements.requestBody.addEventListener("scroll", () => {
+          elements.bodyLineNumbers.scrollTop = elements.requestBody.scrollTop;
+        });
+        elements.copyRequestButton.addEventListener("click", () => copyJson(elements.requestBody.textContent, "请求体"));
+        elements.copyButton.addEventListener("click", () => copyJson(state.responseText, "响应"));
+
+        document.addEventListener("pointerdown", (event) => {
+          if (activeRequestHint && !activeRequestHint.contains(event.target)) hideRequestHint();
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") hideRequestHint();
+        });
+        window.addEventListener("scroll", hideRequestHint, true);
+        window.addEventListener("resize", hideRequestHint);
+
+        const savedUsername = readSession();
+        if (!savedUsername || !startSession(savedUsername)) showLogin(false);
+      })();
+    </script>
+  </body>
+</html>
